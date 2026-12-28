@@ -18,7 +18,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Playfair+Display:ital,wght@0,700;1,700&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --turf:   #0E1D18;
@@ -246,6 +246,15 @@
     line-height:.9; flex:0 0 auto;
   }
   .bandtext{ font-size:13.5px; line-height:1.3; opacity:.93; }
+  .heatw{
+    display:flex; gap:8px; align-items:flex-start; margin:-4px 0 10px; padding:7px 10px;
+    border:1.5px solid var(--stop); border-radius:10px; font-size:12.5px; line-height:1.35;
+    background:color-mix(in srgb, var(--stop) 12%, transparent); color:var(--ink);
+  }
+  .heatw[hidden]{ display:none; }
+  .heatw b{ font-weight:700; color:var(--ink); }
+  .heatw .thermo{ flex:0 0 auto; width:20px; height:20px; margin-top:1px; fill:none; stroke:var(--stop); stroke-width:2; stroke-linecap:round; }
+  :root.game .heatw{ border:2px solid var(--ol); box-shadow:0 2px 0 var(--ol); background:color-mix(in srgb, var(--stop) 22%, var(--panel)); }
 
   .gline{ font-size:12.5px; color:var(--ink); margin-bottom:10px; }
   .gline b{ font-size:14.5px; font-weight:600; }
@@ -733,6 +742,36 @@
   :root.game[data-theme="light"] .popcard h2{ color:var(--forest) !important; -webkit-text-stroke:0; text-shadow:none; }
   :root.game h1{ font-size:27px; letter-spacing:-.01em; } :root.game .bandword{ font-size:34px; }
 
+  /* ---------- CLUBHOUSE LOOK (html.clubhouse): navy/ivory and brass ---------- */
+  :root.clubhouse{
+    --turf:#0F1B2E; --raised:#172742; --line:#3A4C6B; --ink:#F3ECDD; --muted:#C2B9A6; --faint:#A59D8C;
+    --go:#6DB6F2; --brass:#C9A55C; --goedge:#FFFFFF; --clplay:#1C3052; --shadow:rgba(0,0,0,.5);
+  }
+  :root.clubhouse[data-theme="light"]{
+    --turf:#F6F1E4; --raised:#FFFDF7; --line:#D3C9B2; --ink:#13223B; --muted:#4A5468; --faint:#5A6274;
+    --go:#0B6FB0; --brass:#8C6A27; --goedge:#13223B; --clplay:#ECE4D0; --shadow:rgba(19,34,59,.16);
+  }
+  :root.clubhouse h1, :root.clubhouse .crumb b, :root.clubhouse .bandword{ font-family:'Playfair Display',Georgia,serif; font-weight:700; }
+  :root.clubhouse h1{ font-size:27px; }
+  :root.clubhouse h1::after{ content:''; display:block; width:48px; height:2px; background:var(--brass); margin-top:5px; }
+  :root.clubhouse .stamp{ color:var(--brass); letter-spacing:.05em; text-transform:uppercase; font-size:12px; }
+  :root.clubhouse .iconbtn{ border-color:var(--brass); color:var(--brass); background:transparent; }
+  :root.clubhouse .tab{ letter-spacing:.06em; text-transform:uppercase; font-size:15px; }
+  :root.clubhouse .tab[aria-selected="true"]{ border-bottom-color:var(--brass); color:var(--brass); }
+  :root.clubhouse .dtab[aria-selected="true"]{ border-color:var(--brass); }
+  :root.clubhouse .crumb b{ font-size:19px; }
+  :root.clubhouse .band{ border:1.5px solid var(--brass); box-shadow:0 0 0 4px var(--turf), 0 0 0 5px var(--brass); margin:5px 5px 16px; }
+  :root.clubhouse .band.go{ border-color:var(--goedge); }
+  :root.clubhouse .bandword{ font-style:italic; font-size:34px; }
+  :root.clubhouse .hwrap{ border:1px solid var(--line); border-radius:12px; padding:2px; }
+  :root.clubhouse .hcell.inplay{ background:var(--clplay); }
+  :root.clubhouse .hlabels{ background:var(--turf); color:var(--brass); }
+  :root.clubhouse .htick.go{ box-shadow:inset 0 0 0 1.5px var(--goedge); }
+  :root.clubhouse .seg{ border-color:var(--brass); }
+  :root.clubhouse .seg button[aria-pressed="true"]{ background:var(--brass); color:var(--turf); }
+  :root.clubhouse .popcard h2{ font-family:'Playfair Display',Georgia,serif; }
+  :root.clubhouse .popbtns button.main{ background:var(--brass); border-color:var(--brass); color:var(--turf); }
+
   @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -780,8 +819,8 @@
   <summary>What the colours mean</summary>
   <dl>
     <dt><span class="htick go">Good</span></dt><dd>No rain, gusts under 30&nbsp;km/h, feels under 38&deg;</dd>
-    <dt><span class="htick hold">Caution</span></dt><dd>Any rain or drizzle, gusts 30&nbsp;km/h+, or feels 38&deg;+</dd>
-    <dt><span class="htick stop">Avoid</span></dt><dd>Thunderstorm, heavy showers, or 4&nbsp;mm+ in the hour</dd>
+    <dt><span class="htick hold">Caution</span></dt><dd>Any rain or drizzle, gusts 30&nbsp;km/h+ (however strong), or feels 38&deg;+</dd>
+    <dt><span class="htick stop">Avoid</span></dt><dd>Thunderstorm, heavy rain (7.6&nbsp;mm+ in the hour), gale-force wind (62&nbsp;km/h+ sustained), or feels 42&deg;+</dd>
     <dt><span class="gpill firm">0</span></dt><dd><b>Firm</b>: under 20&nbsp;mm over 72&nbsp;h and drier soil (pill number = that hour&rsquo;s rain in mm)</dd>
     <dt><span class="gpill soft">0</span></dt><dd><b>Soft</b>: 20&nbsp;mm+ over 72&nbsp;h, or damp soil</dd>
     <dt><span class="gpill sodden">0</span></dt><dd><b>Sodden</b>: 50&nbsp;mm+ over 72&nbsp;h, or soaked soil</dd>
@@ -795,6 +834,7 @@
   <span class="seg" role="group" aria-label="Design">
     <button type="button" data-skin="classic" aria-pressed="true">Classic</button>
     <button type="button" data-skin="game" aria-pressed="false">Game</button>
+    <button type="button" data-skin="clubhouse" aria-pressed="false">Clubhouse</button>
   </span>
   <button type="button" class="votelink" id="votelink">Vote here</button>
 </div>
@@ -908,9 +948,14 @@ const RULES = {
   strip:      [5, 19],   // hours shown in the detail view
   detailDays: 3,         // days given an hourly strip
 
-  heavyPeak:  4,         // mm in any one hour   -> red
-  heavyTotal: 10,        // mm across the window -> red
-  gustRed:    45,        // km/h                 -> red
+  // Avoid is only for conditions that make a round unsafe or truly punishing.
+  // Wind and heat that are just part of the challenge stay at Caution.
+  heavyPeak:  7.6,       // mm in any one hour -> Avoid ("heavy rain", AMS: over 7.6 mm/h)
+  heavyTotal: 15,        // mm across the window -> Avoid (steady moderate rain all round)
+  windAvoid:  62,        // km/h sustained -> Avoid (gale-force, PAGASA Wind Signal No. 2)
+  feelsAvoid: 42,        // feels-like C -> Avoid + heatstroke warning (PAGASA heat index "Danger": 42-51)
+  feelsExtreme: 52,      // feels-like C -> heatstroke warning says "extreme danger" (PAGASA: 52 and above)
+  gustStrong: 45,        // km/h gusts -> still Caution, but worded "strong gusts"
   wetTotal:   1,         // mm across the window -> amber
   popAmber:   60,        // % rain chance        -> amber
   gustAmber:  30,        // km/h                 -> amber
@@ -924,7 +969,7 @@ const RULES = {
   barMax:     6,         // mm that fills the rain bar
   mmAmber:    1,         // mm in an hour that turns the figure amber (red at heavyPeak)
   windAmber:  16,        // km/h sustained -> amber, ball flight starts to move
-  windRed:    30,        // km/h sustained -> red, club selection guesswork
+  windRed:    62,        // km/h sustained -> figure shown in the Avoid colour (gale-force)
 
   teeMin:     10,        // slider floor, in half-hours past midnight (10 = 5:00am)
   teeMax:     28,        // slider ceiling (28 = 2:00pm)
@@ -1034,7 +1079,7 @@ applyTxt();
 
 /* ==================================================================
    4b. LOOK + POLL
-   Two designs: Classic and Game (a class on <html>). Each phone keeps
+   Three looks: Classic, Game and Clubhouse (a class on <html>). Each phone keeps
    its own choice. While the poll runs, visits, look switches and votes
    are posted to a Google Sheet through an Apps Script web app, with a
    random per-phone ID and nothing personal. Paste the web app URL
@@ -1052,7 +1097,7 @@ K.skin = 'teesheet.skin'; K.tryseen = 'teesheet.tryseen'; K.vote = 'teesheet.vot
 K.uid = 'teesheet.uid'; K.lastvisit = 'teesheet.lastvisit';
 
 let skin = load(K.skin, 'classic');
-if(skin !== 'game') skin = 'classic';
+if(['classic', 'game', 'clubhouse'].indexOf(skin) < 0) skin = 'classic';
 
 function pollOpen(){
   const today = new Date().toLocaleDateString('en-CA', { timeZone:'Asia/Manila' });
@@ -1088,6 +1133,7 @@ function track(type, value){
 
 function applySkin(){
   document.documentElement.classList.toggle('game', skin === 'game');
+  document.documentElement.classList.toggle('clubhouse', skin === 'clubhouse');
   document.querySelectorAll('.seg [data-skin]').forEach(function(b){
     b.setAttribute('aria-pressed', String(b.dataset.skin === skin));
   });
@@ -1191,6 +1237,7 @@ function windArrow(dir){
 }
 
 const HORIZON = '<path d="M3.5 19h17"/><path d="M8 15.5a4 4 0 0 1 8 0"/><path d="M2.8 15.5h1.6M19.6 15.5h1.6M5.6 9.6l1.2 1.2M17.2 10.8l1.2-1.2"/>';
+const THERMO = '<svg class="thermo" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg>';
 const SUNRISE = '<svg viewBox="0 0 24 24" aria-hidden="true">' + HORIZON + '<path d="M12 8.5V2.4M12 2.4L9.6 4.8M12 2.4l2.4 2.4"/></svg>';
 const SUNSET  = '<svg viewBox="0 0 24 24" aria-hidden="true">' + HORIZON + '<path d="M12 2.4v6.1M12 8.5L9.6 6.1M12 8.5l2.4-2.4"/></svg>';
 
@@ -1378,7 +1425,7 @@ async function fetchCourse(c){
         }, 0);
         return {
           g: ground(r72, r.soil).g,
-          hour:r.hour, temp:Math.round(r.temp), mm:r.mm, pop:r.pop, code:r.code,
+          hour:r.hour, temp:Math.round(r.temp), feels:Math.round(r.feels), mm:r.mm, pop:r.pop, code:r.code,
           wind:(r.wind == null ? null : Math.round(r.wind)),
           dir:r.dir, level: r.level || hourLevel(r),
           agree: r.agree, n: r.n, per: r.per || null
@@ -1390,7 +1437,8 @@ async function fetchCourse(c){
 }
 
 function hourLevel(r){
-  if(r.code >= 95 || r.code === 65 || r.code === 67 || r.code === 82 || r.mm >= RULES.heavyPeak) return 'stop';
+  if(r.code >= 95 || r.code === 65 || r.code === 67 || r.code === 82 || r.mm >= RULES.heavyPeak ||
+     (r.wind || 0) >= RULES.windAvoid || r.feels >= RULES.feelsAvoid) return 'stop';
   if(r.mm >= 0.2 || (r.code >= 51 && r.code <= 57) || (r.code >= 61 && r.code <= 63) ||
      r.code === 80 || r.code === 81 || r.feels >= RULES.feelsAmber || r.gust >= RULES.gustAmber) return 'hold';
   return 'go';
@@ -1405,6 +1453,7 @@ function rate(hrs){
   const temp  = max(function(h){ return h.temp; });
   const pop   = max(function(h){ return h.pop || 0; });
   const gust  = max(function(h){ return h.gust || 0; });
+  const wind  = max(function(h){ return h.wind || 0; });
 
   const storm = hrs.find(function(h){ return h.code >= 95; });
   const wet   = hrs.find(function(h){ return h.mm >= 0.2; });
@@ -1420,8 +1469,10 @@ function rate(hrs){
     return out('stop', 'Downpour, up to ' + peak.toFixed(1) + 'mm in an hour');
   if(total >= RULES.heavyTotal)
     return out('stop', 'Sustained rain, ' + total.toFixed(0) + 'mm across the morning');
-  if(gust >= RULES.gustRed)
-    return out('stop', 'Gusts to ' + Math.round(gust) + ' km/h');
+  if(wind >= RULES.windAvoid)
+    return out('stop', 'Gale-force wind, ' + Math.round(wind) + ' km/h');
+  if(feels >= RULES.feelsAvoid)
+    return out('stop', 'Dangerous heat, feels like ' + Math.round(feels) + '\u00b0');
 
   if(codes.some(function(c){ return c>=51 && c<=57; }))
     return out('hold', 'Drizzle' + (wet ? ' from ' + clock(wet.hour) : ''));
@@ -1431,6 +1482,8 @@ function rate(hrs){
     return out('hold', 'Passing showers likely');
   if(feels >= RULES.feelsAmber)
     return out('hold', 'Hot and dry, feels like ' + Math.round(feels) + '\u00b0');
+  if(gust >= RULES.gustStrong)
+    return out('hold', 'Strong gusts to ' + Math.round(gust) + ' km/h');
   if(gust >= RULES.gustAmber)
     return out('hold', 'Breezy, gusts to ' + Math.round(gust) + ' km/h');
   if(pop >= RULES.popAmber)
@@ -1853,6 +1906,15 @@ function renderCourse(){
   }
   detail.appendChild(band);
 
+  // Heatstroke warning: shown when the round (or, with no tee time, the
+  // morning window) reaches PAGASA's "Danger" heat index. Refreshed as the
+  // tee-time slider moves.
+  const heatw = document.createElement('p');
+  heatw.className = 'heatw';
+  heatw.setAttribute('role', 'alert');
+  heatw.hidden = true;
+  detail.appendChild(heatw);
+
   const gl = document.createElement('p');
   gl.hidden = true;
   gl.className = 'gline';
@@ -1989,7 +2051,7 @@ function renderCourse(){
                  r.pop + '%' + (r.wind == null ? '' : ' \u00b7 wind ' + r.wind + ' km/h') +
                  (r.n ? ' \u00b7 ' + r.agree + ' of ' + r.n + ' models agree' : '');
     wrap.appendChild(cell);
-    cells.push({ el:cell, hour:r.hour });
+    cells.push({ el:cell, hour:r.hour, feels:r.feels });
   });
   detail.appendChild(wrap);
 
@@ -2009,6 +2071,23 @@ function renderCourse(){
         c.el.classList.add('now');
       }
     });
+    paintHeat(set ? start : RULES.window[0], set ? start + RULES.roundHours - 1 : RULES.window[1]);
+  }
+
+  function paintHeat(from, to){
+    let peak = null, at = null;
+    cells.forEach(function(c){
+      if(c.hour >= from && c.hour <= to && c.feels != null && (peak == null || c.feels > peak)){
+        peak = c.feels; at = c.hour;
+      }
+    });
+    if(peak == null || peak < RULES.feelsAvoid){ heatw.hidden = true; return; }
+    const extreme = peak >= RULES.feelsExtreme;
+    heatw.hidden = false;
+    heatw.innerHTML = THERMO + '<span><b>' + (extreme ? 'Heatstroke: extreme danger' : 'Heatstroke risk') + '</b> ' +
+      'Feels up to ' + peak + '\u00b0 around ' + clock(at) + '. ' +
+      (extreme ? 'PAGASA: heatstroke highly likely. ' : 'PAGASA: heatstroke likely with long exposure. ') +
+      'Drink water, rest in shade, stop if dizzy.</span>';
   }
 
   slider.oninput = function(){
