@@ -204,6 +204,17 @@
     color:var(--hold); font-size:12.5px; font-style:italic; margin-left:auto; text-align:right;
   }
   .note.blank{ color:var(--faint); font-style:normal; }
+  .sharebtn{
+    display:inline-flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:14px;
+    background:transparent; color:var(--ink); font:inherit; font-size:12.5px; font-weight:600;
+    padding:2px 9px 2px 7px; cursor:pointer; align-self:center;
+  }
+  .sharebtn[hidden]{ display:none; }
+  .sharebtn svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  :root.game .sharebtn{ border:2px solid var(--ol); background:var(--well); color:#fff; box-shadow:0 2px 0 var(--ol); }
+  :root.game[data-theme="light"] .sharebtn{ background:#5E7F70; }
+  :root.clubhouse .sharebtn{ border-color:var(--brass); color:var(--brass); }
+
   .note:focus-visible{ outline:2px solid var(--go); outline-offset:2px; }
   .noteinput{
     width:100%; margin-bottom:10px; padding:8px 10px;
@@ -408,20 +419,6 @@
   .radar .near{ color:var(--hold-2); font-weight:600; }
   :root:not([data-theme="light"]) .radar .near{ color:var(--hold); }
   .radar:focus-visible{ outline:2px solid var(--go); outline-offset:2px; }
-  .radarmap{
-    position:relative; width:168px; height:168px; margin:-4px 0 12px;
-    border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--raised);
-  }
-  .radarmap img{ position:absolute; left:-44px; top:-44px; width:256px; height:256px; }
-  .radarmap::before{ /* 10 km ring around the course */
-    content:''; position:absolute; left:50%; top:50%; width:17px; height:17px;
-    margin:-8.5px 0 0 -8.5px; border:1.5px solid var(--ink); border-radius:50%; z-index:2;
-  }
-  .radarmap::after{
-    content:''; position:absolute; left:50%; top:50%; width:4px; height:4px;
-    margin:-2px 0 0 -2px; background:var(--ink); border-radius:50%; z-index:2;
-  }
-  .radarmap span{ position:absolute; left:6px; bottom:4px; font-size:11.5px; color:var(--muted); z-index:2; }
 
   .hlabels .r6{ flex-direction:column; align-items:flex-end; justify-content:center; gap:0; }
   .hlabels .unit{
@@ -772,6 +769,47 @@
   :root.clubhouse .popcard h2{ font-family:'Playfair Display',Georgia,serif; }
   :root.clubhouse .popbtns button.main{ background:var(--brass); border-color:var(--brass); color:var(--turf); }
 
+  /* ---------- radar map sheet ---------- */
+  .radar .mapgo{ margin-left:auto; font-style:normal; font-weight:600; color:var(--ink); }
+  .msheet{
+    position:fixed; inset:0; z-index:70; background:rgba(4,10,8,.6); display:flex; align-items:flex-end;
+    zoom:calc(1 / var(--tz, 1));
+  }
+  .msheet[hidden]{ display:none; }
+  .mcard{
+    width:100%; height:88%; max-width:560px; margin:0 auto; background:var(--raised); color:var(--ink);
+    border-radius:18px 18px 0 0; padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:9px; box-shadow:0 -8px 30px rgba(0,0,0,.4);
+    font-size:calc(14px * var(--tz, 1));
+  }
+  .mhead{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .mhead b{ display:block; font-family:'Barlow Condensed',sans-serif; font-size:1.6em; font-weight:700; line-height:1.1; }
+  .mhead span{ font-size:.9em; color:var(--muted); }
+  .mx{ flex:0 0 auto; width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:transparent;
+       color:var(--ink); font-size:16px; cursor:pointer; }
+  .mmap{ position:relative; flex:1; min-height:200px; border-radius:12px; overflow:hidden; background:var(--turf); }
+  .mmap .leaflet-container, .mmap.leaflet-container{ background:var(--turf); font:inherit; }
+  .mmsg{ margin:0; position:absolute; inset:0; display:grid; place-items:center; padding:20px; text-align:center; color:var(--muted); }
+  :root:not([data-theme="light"]) .osmtiles{ filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.85) saturate(.5); }
+  .mpin i{ display:block; width:22px; height:22px; border-radius:50%; background:#fff; border:5px solid #0E1D18; box-shadow:0 0 0 2px #fff, 0 2px 6px rgba(0,0,0,.5); }
+  .rlab{ color:#fff; font:600 11px/14px 'Barlow',sans-serif; text-align:center; text-shadow:0 0 3px #000, 0 1px 2px #000; white-space:nowrap; }
+  .lightmap .rlab{ color:#1D2B25; text-shadow:0 0 3px #fff, 0 0 2px #fff; }
+  .mtime{ display:flex; align-items:center; gap:10px; }
+  .mtime input{ flex:1; accent-color:var(--go); }
+  .mtime b{ min-width:4.6em; text-align:right; font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:1.1em; }
+  .mplay{ flex:0 0 auto; width:38px; height:38px; border-radius:50%; border:0; background:var(--ink); color:var(--turf);
+          font-size:13px; letter-spacing:-2px; cursor:pointer; }
+  .mnote{ margin:0; color:var(--muted); }
+  .mnote .near{ color:var(--hold-2); font-weight:600; } .mnote .wet{ color:var(--stop); font-weight:600; }
+  .mleg{ display:flex; align-items:center; gap:8px; font-size:.85em; color:var(--muted); }
+  .mleg i{ flex:1; height:8px; border-radius:4px; background:linear-gradient(90deg,#9fd3ff,#4a9af2,#1f5fcf,#0b2a72); }
+  .mattr{ margin:0; font-size:.75em; color:var(--faint); }
+  .mattr a{ color:inherit; }
+  :root.game .mcard{ border:3px solid var(--ol); border-bottom:0; background:var(--panel); }
+  :root.game .mmap{ border:2.5px solid var(--ol); }
+  :root.clubhouse .mcard{ border-top:2px solid var(--brass); }
+  :root.clubhouse .mhead b{ font-family:'Playfair Display',Georgia,serif; }
+
   @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -895,6 +933,7 @@ const COURSES = [
   { id:'southforbes', name:'South Forbes',      area:'Silang',          region:'Cavite', lat:14.2426, lon:121.0387 },
   { id:'eagleridge',  name:'Eagle Ridge',       area:'General Trias',   region:'Cavite', lat:14.2520, lon:120.9069 },
   { id:'sherwood',    name:'Sherwood Hills',    area:'Trece Martires',  region:'Cavite', lat:14.2589, lon:120.8927 },
+  { id:'highlands',   name:'Tagaytay Highlands',area:'Tagaytay City',   region:'Cavite', lat:14.1343, lon:121.0367 },
 
   { id:'staelena',    name:'Sta. Elena',        area:'Sta. Rosa',       region:'Laguna', lat:14.2400, lon:121.0904 },
   { id:'countryclub', name:'The Country Club',  area:'Sta. Rosa',       region:'Laguna', lat:14.2293, lon:121.0722 },
@@ -1068,6 +1107,7 @@ if(!(txt >= 0 && txt < TXT.length)) txt = 0;
 function applyTxt(){
   document.documentElement.style.zoom = TXT[txt].z === 1 ? '' : String(TXT[txt].z);
   document.documentElement.setAttribute('data-txt', String(txt));
+  document.documentElement.style.setProperty('--tz', String(TXT[txt].z));
   const b = document.getElementById('txtsize');
   b.querySelector('i').textContent = TXT[txt].tag;
   b.setAttribute('aria-label', 'Text size: ' + TXT[txt].name + '. Tap to change');
@@ -1238,6 +1278,7 @@ function windArrow(dir){
 
 const HORIZON = '<path d="M3.5 19h17"/><path d="M8 15.5a4 4 0 0 1 8 0"/><path d="M2.8 15.5h1.6M19.6 15.5h1.6M5.6 9.6l1.2 1.2M17.2 10.8l1.2-1.2"/>';
 const THERMO = '<svg class="thermo" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></svg>';
+const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 const SUNRISE = '<svg viewBox="0 0 24 24" aria-hidden="true">' + HORIZON + '<path d="M12 8.5V2.4M12 2.4L9.6 4.8M12 2.4l2.4 2.4"/></svg>';
 const SUNSET  = '<svg viewBox="0 0 24 24" aria-hidden="true">' + HORIZON + '<path d="M12 2.4v6.1M12 8.5L9.6 6.1M12 8.5l2.4-2.4"/></svg>';
 
@@ -1549,7 +1590,7 @@ async function radarMeta(){
   const j = await getJSON('https://api.rainviewer.com/public/weather-maps.json');
   const past = j.radar && j.radar.past;
   if(!past || !past.length) throw new Error('no frames');
-  RADAR.meta = { host: j.host, frame: past[past.length - 1] };
+  RADAR.meta = { host: j.host, frame: past[past.length - 1], frames: past.slice(-13) };
   RADAR.at = Date.now();
   return RADAR.meta;
 }
@@ -1623,35 +1664,372 @@ function radarLine(c){
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'radar';
-  btn.innerHTML = RADAR_ICON + '<b>Radar</b> <span>checking…</span>';
+  btn.innerHTML = RADAR_ICON + '<b>Radar</b> <span>checking\u2026</span>';
   box.appendChild(btn);
 
+  let last = null;
   function paint(r){
     const t = r.time ? ' ' + radarClock(r.time) : '';
-    const say = {
-      at:   '<span class="wet">Rain at the course now</span>',
-      near: '<span class="near">Rain ' + r.km + ' km ' + r.dir + '</span>',
-      dry:  'No rain within 20 km',
-      none: 'No radar coverage here',
-      view: 'Tap to view',
-      fail: 'Unavailable right now'
-    }[r.state];
-    btn.innerHTML = RADAR_ICON + '<b>Radar' + t + '</b> <span>' + say + '</span>';
-    btn.setAttribute('aria-expanded', String(RADAR.open && !!r.tile));
-    const old = box.querySelector('.radarmap'); if(old) old.remove();
-    if(RADAR.open && r.tile){
-      const map = document.createElement('div');
-      map.className = 'radarmap';
-      map.innerHTML = '<img alt="Radar around the course" src="' + r.tile + '"><span>ring ≈ 10 km</span>';
-      box.appendChild(map);
-    }
+    const say = r.state === 'view' ? 'Tap to view' : radarSay(r);
+    const can = r.state !== 'fail';
+    btn.innerHTML = RADAR_ICON + '<b>Radar' + t + '</b> <span>' + say + '</span>' +
+                    (can ? '<em class="mapgo">Map \u203a</em>' : '');
+    btn.setAttribute('aria-haspopup', can ? 'dialog' : 'false');
   }
-
-  let last = null;
-  btn.onclick = function(){ if(last && last.tile){ RADAR.open = !RADAR.open; paint(last); } };
+  btn.onclick = function(){ if(last && last.state !== 'fail') openRadarMap(c, last); };
   radarCheck(c).then(function(r){ last = r; paint(r); })
                .catch(function(){ last = { state:'fail' }; paint(last); });
   return box;
+}
+
+/* ==================================================================
+   6b2. RADAR MAP — the course on a street map with the last 2 hours
+   of radar. Leaflet is fetched only when the map is first opened,
+   so the forecast page loads exactly as before.
+   ================================================================== */
+
+const LEAFLET = { p:null };
+const LEAFLET_BASE = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/';
+
+function loadLeaflet(){
+  if(window.L) return Promise.resolve(window.L);
+  if(LEAFLET.p) return LEAFLET.p;
+  LEAFLET.p = new Promise(function(ok, fail){
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = LEAFLET_BASE + 'leaflet.css';
+    css.integrity = 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H';
+    css.crossOrigin = 'anonymous';
+    document.head.appendChild(css);
+    const s = document.createElement('script');
+    s.src = LEAFLET_BASE + 'leaflet.js';
+    s.integrity = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH';
+    s.crossOrigin = 'anonymous';
+    s.onload = function(){ ok(window.L); };
+    s.onerror = function(){ LEAFLET.p = null; fail(new Error('leaflet')); };
+    document.head.appendChild(s);
+  });
+  return LEAFLET.p;
+}
+
+const RMAP = { el:null, map:null, layers:[], frames:[], idx:0, timer:null };
+
+function radarSay(r){
+  return {
+    at:   '<span class="wet">Rain at the course now</span>',
+    near: '<span class="near">Rain ' + r.km + ' km ' + ({N:'north',NE:'northeast',E:'east',SE:'southeast',S:'south',SW:'southwest',W:'west',NW:'northwest'})[r.dir] + '</span>',
+    dry:  'No rain within 20 km',
+    none: 'No radar coverage here',
+    view: 'Latest radar',
+    fail: 'Radar unavailable right now'
+  }[r.state] || '';
+}
+
+function rmapShow(i){
+  RMAP.idx = i;
+  RMAP.layers.forEach(function(l, k){ l.setOpacity(k === i ? 0.8 : 0); });
+  const f = RMAP.frames[i];
+  RMAP.el.querySelector('.mtime b').textContent = f ? radarClock(f.time) : '';
+  RMAP.el.querySelector('.mtime input').value = i;
+}
+function rmapStop(){
+  if(RMAP.timer){ clearTimeout(RMAP.timer); RMAP.timer = null; }
+  if(RMAP.el) RMAP.el.querySelector('.mplay').innerHTML = '&#9654;';
+}
+function rmapPlay(){
+  if(RMAP.timer){ rmapStop(); return; }
+  RMAP.el.querySelector('.mplay').innerHTML = '&#10074;&#10074;';
+  const last = RMAP.frames.length - 1;
+  if(RMAP.idx >= last) rmapShow(0);
+  (function step(){
+    RMAP.timer = setTimeout(function(){
+      const next = RMAP.idx >= last ? 0 : RMAP.idx + 1;
+      rmapShow(next);
+      step();
+    }, RMAP.idx === last ? 1500 : 550);
+  })();
+}
+
+function closeRadarMap(fromHistory){
+  if(!RMAP.el || RMAP.el.hidden) return;
+  rmapStop();
+  RMAP.el.hidden = true;
+  if(!fromHistory && history.state && history.state.rmap) history.back();
+}
+window.addEventListener('popstate', function(){ closeRadarMap(true); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeRadarMap(false); });
+
+function rmapSheet(){
+  if(RMAP.el) return RMAP.el;
+  const el = document.createElement('div');
+  el.className = 'msheet';
+  el.hidden = true;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', 'Radar map');
+  el.innerHTML =
+    '<div class="mcard">' +
+      '<div class="mhead"><div><b></b><span>Rain radar \u00b7 last 2 hours</span></div>' +
+        '<button type="button" class="mx" aria-label="Close map">\u2715</button></div>' +
+      '<div class="mmap"><p class="mmsg">Loading map\u2026</p></div>' +
+      '<div class="mtime"><button type="button" class="mplay" aria-label="Play or pause">&#9654;</button>' +
+        '<input type="range" min="0" max="0" value="0" aria-label="Radar time"><b></b></div>' +
+      '<p class="mnote"></p>' +
+      '<div class="mleg"><span>Light</span><i></i><span>Heavy</span></div>' +
+      '<p class="mattr">Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> (PAGASA radars) \u00b7 ' +
+        'Map \u00a9 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>' +
+    '</div>';
+  el.addEventListener('click', function(e){ if(e.target === el) closeRadarMap(false); });
+  el.querySelector('.mx').onclick = function(){ closeRadarMap(false); };
+  el.querySelector('.mplay').onclick = rmapPlay;
+  el.querySelector('.mtime input').oninput = function(){ rmapStop(); rmapShow(parseInt(this.value, 10)); };
+  document.body.appendChild(el);
+  return (RMAP.el = el);
+}
+
+async function openRadarMap(c, r){
+  const el = rmapSheet();
+  el.querySelector('.mhead b').textContent = c.name;
+  el.querySelector('.mnote').innerHTML = radarSay(r);
+  el.hidden = false;
+  history.pushState({ rmap:1 }, '');
+  const box = el.querySelector('.mmap');
+  if(RMAP.map){ RMAP.map.remove(); RMAP.map = null; }
+  box.innerHTML = '<p class="mmsg">Loading map\u2026</p>';
+  let L, m;
+  try { L = await loadLeaflet(); m = await radarMeta(); }
+  catch(e){ box.innerHTML = '<p class="mmsg">The map couldn\u2019t load. Check your connection and try again.</p>'; return; }
+  if(el.hidden) return;
+  box.innerHTML = '';
+
+  const map = L.map(box, { zoomControl:false, attributionControl:false, minZoom:6, maxZoom:12 });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, className:'osmtiles' }).addTo(map);
+
+  RMAP.frames = m.frames;
+  RMAP.layers = m.frames.map(function(f){
+    return L.tileLayer(m.host + f.path + '/256/{z}/{x}/{y}/2/1_1.png',
+      { maxNativeZoom:7, maxZoom:12, opacity:0, zIndex:10 }).addTo(map);
+  });
+
+  const here = L.latLng(c.lat, c.lon);
+  const lightMap = document.documentElement.getAttribute('data-theme') === 'light';
+  const ringCol = lightMap ? '#1D2B25' : '#FFFFFF';
+  box.classList.toggle('lightmap', lightMap);
+  [10000, 20000].forEach(function(rad, i){
+    L.circle(here, { radius:rad, color:ringCol, weight:1.5, opacity:.85, fill:false, dashArray:i ? '5 6' : null,
+                     interactive:false }).addTo(map);
+    const top = L.latLng(c.lat + rad / 111320, c.lon);
+    L.marker(top, { interactive:false, keyboard:false,
+      icon:L.divIcon({ className:'rlab', html:(rad / 1000) + ' km', iconSize:[40, 14], iconAnchor:[20, 7] }) }).addTo(map);
+  });
+  L.marker(here, { interactive:false, keyboard:false,
+    icon:L.divIcon({ className:'mpin', html:'<i></i>', iconSize:[22, 22], iconAnchor:[11, 11] }) }).addTo(map);
+  map.fitBounds(here.toBounds(44000), { padding:[6, 6] });
+
+  const slider = el.querySelector('.mtime input');
+  slider.max = Math.max(0, RMAP.frames.length - 1);
+  rmapShow(RMAP.frames.length - 1);
+  RMAP.map = map;
+}
+
+/* ==================================================================
+   6d. SHARE — draws a picture of the day's forecast (in the current
+   look and theme) and hands it to the phone's share sheet: WhatsApp,
+   Messages, Viber and so on. Drawn directly, so it needs no library
+   and looks the same on every phone.
+   ================================================================== */
+
+const SHARE = { file:null, text:'', busy:false };
+
+function shareLabel(btn, txt){ btn.querySelector('span').textContent = txt; }
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function svgImage(svg, colour, px){
+  const src = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px +
+    '" fill="none" stroke="' + colour + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ');
+  return new Promise(function(ok){
+    const img = new Image();
+    img.onload = function(){ ok(img); };
+    img.onerror = function(){ ok(null); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
+  });
+}
+
+function rrect(x, ctx, a, b, w, h, r){
+  ctx.beginPath(); ctx.moveTo(a + r, b); ctx.arcTo(a + w, b, a + w, b + h, r); ctx.arcTo(a + w, b + h, a, b + h, r);
+  ctx.arcTo(a, b + h, a, b, r); ctx.arcTo(a, b, a + w, b, r); ctx.closePath();
+}
+
+function wrapText(ctx, text, maxW){
+  const words = text.split(' '), lines = [];
+  let line = '';
+  words.forEach(function(w){
+    const t = line ? line + ' ' + w : w;
+    if(ctx.measureText(t).width > maxW && line){ lines.push(line); line = w; } else line = t;
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+
+async function drawShareCard(c, d, hours){
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  const S = 3, W = 360 * S, P = 18 * S;
+  const col = {
+    bg: getComputedStyle(document.body).backgroundColor, card: cssVar('--raised'), ink: cssVar('--ink'),
+    muted: cssVar('--muted'), line: cssVar('--line'),
+    go: cssVar('--go'), hold: cssVar('--hold'), hold2: cssVar('--hold-2'), stop: cssVar('--stop'),
+    ongo: cssVar('--on-go'), onhold: cssVar('--on-hold'), onstop: cssVar('--on-stop')
+  };
+  const head = getComputedStyle(document.querySelector('h1')).fontFamily;
+  const body = getComputedStyle(document.body).fontFamily;
+  const cond = "'Barlow Condensed', " + body;
+
+  const start = teeVal != null ? Math.floor(teeVal / 2) : RULES.window[0];
+  const hrs = hours.filter(function(r){ return r.hour >= start && r.hour < start + RULES.roundHours; });
+  const hot = hrs.reduce(function(m, r){ return (r.feels != null && r.feels > m) ? r.feels : m; }, -99);
+
+  const ctx0 = document.createElement('canvas').getContext('2d');
+  ctx0.font = '600 ' + (14 * S) + 'px ' + body;
+  const reason = d.reason + ' \u00b7 ' + d.temp + '\u00b0, feels ' + d.feels + '\u00b0';
+  const bandTextW = W - 2 * P - 150 * S;
+  const reasonLines = wrapText(ctx0, reason, bandTextW).slice(0, 3);
+  const heatH = hot >= RULES.feelsAvoid ? 44 * S : 0;
+  const rowH = [18, 26, 24, 20, 22, 26];          // hour, sky, temp, wind, rain, play
+  const gridH = rowH.reduce(function(a, b){ return a + b; }, 0) * S + 16 * S;
+  const H = P + 20 * S + 40 * S + 30 * S + 92 * S + (heatH ? heatH + 10 * S : 0) + 14 * S + gridH + 34 * S + P;
+
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, H);
+  let y = P;
+
+  // brand + updated
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = col.muted; ctx.font = '700 ' + (13 * S) + 'px ' + cond;
+  ctx.fillText('TEE FORECAST', P, y + 13 * S);
+  const stamp = (document.getElementById('stamp') || {}).textContent || '';
+  ctx.font = '500 ' + (12 * S) + 'px ' + body; ctx.textAlign = 'right';
+  ctx.fillText(stamp, W - P, y + 13 * S); ctx.textAlign = 'left';
+  y += 20 * S;
+
+  // course
+  ctx.fillStyle = col.ink; ctx.font = '700 ' + (30 * S) + 'px ' + head;
+  ctx.fillText(c.name, P, y + 30 * S);
+  y += 40 * S;
+  ctx.fillStyle = col.muted; ctx.font = '500 ' + (14 * S) + 'px ' + body;
+  ctx.fillText(dayName(d.date) + ' \u00b7 ' + shortDate(d.date) + '   \u00b7   ' + c.area + ', ' + c.region, P, y + 14 * S);
+  y += 30 * S;
+
+  // verdict band
+  const bandH = 82 * S, bc = { go:col.go, hold:col.hold, stop:col.stop }[d.level];
+  const on = { go:col.ongo, hold:col.onhold, stop:col.onstop }[d.level];
+  rrect(0, ctx, P, y, W - 2 * P, bandH, 14 * S); ctx.fillStyle = bc; ctx.fill();
+  if(d.level === 'hold'){
+    ctx.save(); rrect(0, ctx, P, y, W - 2 * P, bandH, 14 * S); ctx.clip();
+    ctx.strokeStyle = col.hold2; ctx.lineWidth = 7 * S;
+    for(let k = -bandH; k < W; k += 22 * S){ ctx.beginPath(); ctx.moveTo(P + k, y + bandH); ctx.lineTo(P + k + bandH, y); ctx.stroke(); }
+    ctx.restore();
+  }
+  const mk = await svgImage('<svg viewBox="0 0 12 12">' + GLYPH[d.level] + '</svg>', on, 30 * S);
+  if(mk) ctx.drawImage(mk, P + 14 * S, y + (bandH - 30 * S) / 2);
+  ctx.fillStyle = on; ctx.font = '700 ' + (30 * S) + 'px ' + head;
+  ctx.fillText(WORD[d.level], P + 54 * S, y + 40 * S);
+  if(d.n){
+    ctx.font = '600 ' + (12 * S) + 'px ' + body;
+    ctx.fillText(d.agree + '/' + d.n + (d.agree === d.n ? ' agree' : ' split'), P + 54 * S, y + 60 * S);
+  }
+  ctx.font = '600 ' + (14 * S) + 'px ' + body;
+  const ry = y + bandH / 2 - (reasonLines.length - 1) * 9 * S + 5 * S;
+  reasonLines.forEach(function(l, k){ ctx.fillText(l, P + 150 * S, ry + k * 18 * S); });
+  y += bandH + 10 * S;
+
+  // heatstroke warning
+  if(heatH){
+    rrect(0, ctx, P, y, W - 2 * P, heatH, 10 * S); ctx.strokeStyle = col.stop; ctx.lineWidth = 1.5 * S; ctx.stroke();
+    ctx.fillStyle = col.ink; ctx.font = '700 ' + (13 * S) + 'px ' + body;
+    ctx.fillText((hot >= RULES.feelsExtreme ? 'Heatstroke: extreme danger' : 'Heatstroke risk') + ', feels up to ' + hot + '\u00b0', P + 12 * S, y + 18 * S);
+    ctx.fillStyle = col.muted; ctx.font = '500 ' + (12 * S) + 'px ' + body;
+    ctx.fillText('Drink water, rest in shade, stop if dizzy.', P + 12 * S, y + 35 * S);
+    y += heatH + 10 * S;
+  }
+  y += 4 * S;
+
+  // hourly grid for the round
+  const gx = P, gw = W - 2 * P, labW = 52 * S, cw = (gw - labW) / Math.max(hrs.length, 1);
+  rrect(0, ctx, gx, y, gw, gridH, 12 * S); ctx.fillStyle = col.card; ctx.fill();
+  ctx.strokeStyle = col.line; ctx.lineWidth = 1 * S; ctx.stroke();
+  const labels = ['HOUR', 'SKY', 'TEMP', 'WIND', 'RAIN', 'PLAY'];
+  let ry2 = y + 8 * S;
+  const rowTop = [];
+  rowH.forEach(function(h, k){ rowTop.push(ry2); ry2 += h * S; });
+  ctx.font = '700 ' + (11 * S) + 'px ' + cond; ctx.fillStyle = col.muted; ctx.textAlign = 'right';
+  labels.forEach(function(l, k){ ctx.fillText(l, gx + labW - 8 * S, rowTop[k] + rowH[k] * S / 2 + 4 * S); });
+  ctx.textAlign = 'center';
+  for(let i = 0; i < hrs.length; i++){
+    const r = hrs[i], cx = gx + labW + cw * i + cw / 2;
+    const mid = function(k){ return rowTop[k] + rowH[k] * S / 2; };
+    ctx.fillStyle = col.muted; ctx.font = '600 ' + (13 * S) + 'px ' + cond;
+    ctx.fillText(clock(r.hour).replace(':00', '').replace(' ', '').toLowerCase(), cx, mid(0) + 4 * S);
+    const ic = await svgImage(icon(r.code).svg, col.ink, 20 * S);
+    if(ic) ctx.drawImage(ic, cx - 10 * S, mid(1) - 10 * S);
+    ctx.fillStyle = col.ink; ctx.font = '700 ' + (16 * S) + 'px ' + cond;
+    ctx.fillText(r.temp + '\u00b0', cx, mid(2) + 6 * S);
+    ctx.font = '600 ' + (13 * S) + 'px ' + cond; ctx.fillStyle = col.muted;
+    ctx.fillText(r.wind == null ? '\u2013' : r.wind + ' km/h', cx, mid(3) + 4 * S);
+    ctx.fillText(r.mm >= 0.1 ? r.mm.toFixed(1) + ' mm' : '0', cx, mid(4) + 4 * S);
+    const pc = { go:col.go, hold:col.hold, stop:col.stop }[r.level], pt = { go:col.ongo, hold:col.onhold, stop:col.onstop }[r.level];
+    rrect(0, ctx, cx - cw / 2 + 4 * S, mid(5) - 10 * S, cw - 8 * S, 20 * S, 6 * S); ctx.fillStyle = pc; ctx.fill();
+    ctx.fillStyle = pt; ctx.font = '700 ' + (12 * S) + 'px ' + cond;
+    ctx.fillText(WORD[r.level], cx, mid(5) + 4.5 * S);
+  }
+  ctx.textAlign = 'left';
+  y += gridH + 14 * S;
+
+  ctx.fillStyle = col.muted; ctx.font = '500 ' + (11.5 * S) + 'px ' + body;
+  ctx.fillText((teeVal != null ? 'Round from ' + halfClock(teeVal) : 'Morning ' + clock(RULES.window[0]) + '\u2013' + clock(RULES.window[1])) +
+               '  \u00b7  jaunquist.github.io/teeforecast', P, y + 12 * S);
+
+  return new Promise(function(ok, fail){ cv.toBlob(function(b){ b ? ok(b) : fail(new Error('blob')); }, 'image/png'); });
+}
+
+async function shareForecast(btn, c, d, hours){
+  if(SHARE.busy) return;
+  if(SHARE.file && btn.dataset.ready === '1') return sendShare(btn);
+  SHARE.busy = true;
+  shareLabel(btn, 'Preparing\u2026');
+  try {
+    const blob = await drawShareCard(c, d, hours);
+    SHARE.file = new File([blob], 'tee-forecast-' + c.id + '.png', { type:'image/png' });
+    SHARE.text = c.name + ' \u00b7 ' + dayName(d.date) + ' ' + shortDate(d.date) + ': ' + WORD[d.level] +
+                 ' \u2014 ' + d.reason + '\n' + location.href.split('#')[0].split('?')[0];
+  } catch(e){
+    SHARE.busy = false;
+    shareLabel(btn, 'Couldn\u2019t make image');
+    setTimeout(function(){ shareLabel(btn, 'Share'); }, 2500);
+    return;
+  }
+  SHARE.busy = false;
+  return sendShare(btn);
+}
+
+async function sendShare(btn){
+  const data = { files:[SHARE.file], text:SHARE.text, title:'Tee Forecast' };
+  if(navigator.canShare && navigator.canShare({ files:[SHARE.file] })){
+    try {
+      await navigator.share(data);
+      btn.dataset.ready = ''; SHARE.file = null; shareLabel(btn, 'Share');
+    } catch(e){
+      if(e && e.name === 'NotAllowedError'){      // the phone wants a fresh tap after the wait
+        btn.dataset.ready = '1'; shareLabel(btn, 'Tap to send');
+      } else { btn.dataset.ready = ''; SHARE.file = null; shareLabel(btn, 'Share'); }
+    }
+    return;
+  }
+  const a = document.createElement('a');           // no share sheet (most computers): save it
+  a.href = URL.createObjectURL(SHARE.file); a.download = SHARE.file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  btn.dataset.ready = ''; SHARE.file = null; shareLabel(btn, 'Saved');
+  setTimeout(function(){ shareLabel(btn, 'Share'); }, 2000);
 }
 
 /* ==================================================================
@@ -1830,6 +2208,16 @@ function renderCourse(){
     nb.onclick = function(){ editing = true; renderCourse(); };
     crumb.appendChild(nb);
   }
+  let sb = null;
+  if(!editing){
+    sb = document.createElement('button');
+    sb.type = 'button';
+    sb.className = 'sharebtn';
+    sb.hidden = true;                                // shown once the forecast is in
+    sb.innerHTML = SHARE_ICON + '<span>Share</span>';
+    sb.setAttribute('aria-label', 'Share this forecast as a picture');
+    crumb.appendChild(sb);
+  }
   detail.appendChild(crumb);
 
   if(editing){
@@ -1888,6 +2276,7 @@ function renderCourse(){
   const date = dates[dayIdx];
   const d = entry.days.find(function(x){ return x.date === date; });
   if(!d) return;
+  if(sb){ sb.hidden = false; sb.onclick = function(){ shareForecast(sb, c, d, entry.hours[date] || []); }; }
 
   const band = document.createElement('div');
   band.className = 'band ' + d.level;
