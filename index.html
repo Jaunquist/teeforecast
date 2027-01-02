@@ -1910,116 +1910,140 @@ async function drawShareCard(c, d, hours){
     bg: getComputedStyle(document.body).backgroundColor, card: cssVar('--raised'), ink: cssVar('--ink'),
     muted: cssVar('--muted'), line: cssVar('--line'),
     go: cssVar('--go'), hold: cssVar('--hold'), hold2: cssVar('--hold-2'), stop: cssVar('--stop'),
-    ongo: cssVar('--on-go'), onhold: cssVar('--on-hold'), onstop: cssVar('--on-stop')
+    ongo: cssVar('--on-go'), onhold: cssVar('--on-hold'), onstop: cssVar('--on-stop'),
+    firm: cssVar('--firm'), soft: cssVar('--soft'), sodden: cssVar('--sodden')
   };
   const head = getComputedStyle(document.querySelector('h1')).fontFamily;
   const body = getComputedStyle(document.body).fontFamily;
   const cond = "'Barlow Condensed', " + body;
+  const F = function(w, px, fam){ return w + ' ' + (px * S) + 'px ' + fam; };
 
-  const start = teeVal != null ? Math.floor(teeVal / 2) : RULES.window[0];
-  const hrs = hours.filter(function(r){ return r.hour >= start && r.hour < start + RULES.roundHours; });
+  const set = teeVal != null;
+  const start = set ? teeVal / 2 : RULES.window[0];
+  const hrs = hours.filter(function(r){
+    return set ? (r.hour + 1 > start && r.hour < start + RULES.roundHours)
+               : (r.hour >= RULES.window[0] && r.hour <= RULES.window[1]);
+  });
   const hot = hrs.reduce(function(m, r){ return (r.feels != null && r.feels > m) ? r.feels : m; }, -99);
+  const bc = { go:col.go, hold:col.hold, stop:col.stop }, on = { go:col.ongo, hold:col.onhold, stop:col.onstop };
 
-  const ctx0 = document.createElement('canvas').getContext('2d');
-  ctx0.font = '600 ' + (14 * S) + 'px ' + body;
+  // ---- measure the verdict card first, so nothing overlaps whatever the font
+  const m = document.createElement('canvas').getContext('2d');
+  const bandW = W - 2 * P, badge = 34 * S, wordX = 16 * S + badge + 12 * S;
+  m.font = F(700, 30, head); const wordW = m.measureText(WORD[d.level]).width;
   const reason = d.reason + ' \u00b7 ' + d.temp + '\u00b0, feels ' + d.feels + '\u00b0';
-  const bandTextW = W - 2 * P - 150 * S;
-  const reasonLines = wrapText(ctx0, reason, bandTextW).slice(0, 3);
-  const heatH = hot >= RULES.feelsAvoid ? 44 * S : 0;
-  const rowH = [18, 26, 24, 20, 22, 26];          // hour, sky, temp, wind, rain, play
-  const gridH = rowH.reduce(function(a, b){ return a + b; }, 0) * S + 16 * S;
-  const H = P + 20 * S + 40 * S + 30 * S + 92 * S + (heatH ? heatH + 10 * S : 0) + 14 * S + gridH + 34 * S + P;
+  m.font = F(600, 14, body);
+  const sideX = wordX + Math.max(wordW, 70 * S) + 16 * S;           // reason beside the word ...
+  const sideW = bandW - sideX - 16 * S;
+  const beside = sideW >= 130 * S;
+  const rLines = wrapText(m, reason, beside ? sideW : bandW - wordX - 16 * S).slice(0, 3);
+  const bandH = beside ? Math.max(84 * S, 28 * S + rLines.length * 19 * S)
+                       : 88 * S + (rLines.length - 1) * 19 * S + 18 * S;   // ... or under it if it won't fit
 
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const heatH = hot >= RULES.feelsAvoid ? 46 * S : 0;
+  const rows = [['HOUR', 20], ['SKY', 28], ['TEMP', 26], ['WIND', 22, 'km/h'], ['GROUND', 26, 'mm rain'], ['PLAY', 30]];
+  const gridH = rows.reduce(function(a, r){ return a + r[1]; }, 0) * S + 18 * S;
+  const H = P + 20 * S + 40 * S + 28 * S + bandH + 12 * S + (heatH ? heatH + 12 * S : 0) + gridH + 14 * S +
+            34 * S + P;
+
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = Math.ceil(H);
   const ctx = cv.getContext('2d');
-  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, cv.height);
+  ctx.textBaseline = 'alphabetic';
   let y = P;
 
   // brand + updated
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = col.muted; ctx.font = '700 ' + (13 * S) + 'px ' + cond;
-  ctx.fillText('TEE FORECAST', P, y + 13 * S);
+  ctx.fillStyle = col.muted; ctx.font = F(700, 13, cond); ctx.fillText('TEE FORECAST', P, y + 13 * S);
   const stamp = (document.getElementById('stamp') || {}).textContent || '';
-  ctx.font = '500 ' + (12 * S) + 'px ' + body; ctx.textAlign = 'right';
-  ctx.fillText(stamp, W - P, y + 13 * S); ctx.textAlign = 'left';
+  ctx.font = F(500, 12, body); ctx.textAlign = 'right'; ctx.fillText(stamp, W - P, y + 13 * S); ctx.textAlign = 'left';
   y += 20 * S;
 
-  // course
-  ctx.fillStyle = col.ink; ctx.font = '700 ' + (30 * S) + 'px ' + head;
-  ctx.fillText(c.name, P, y + 30 * S);
+  // course, date, place
+  ctx.fillStyle = col.ink; ctx.font = F(700, 30, head);
+  let name = c.name;
+  while(ctx.measureText(name).width > W - 2 * P && name.length > 4) name = name.slice(0, -2) + '\u2026';
+  ctx.fillText(name, P, y + 30 * S);
   y += 40 * S;
-  ctx.fillStyle = col.muted; ctx.font = '500 ' + (14 * S) + 'px ' + body;
-  ctx.fillText(dayName(d.date) + ' \u00b7 ' + shortDate(d.date) + '   \u00b7   ' + c.area + ', ' + c.region, P, y + 14 * S);
-  y += 30 * S;
+  ctx.fillStyle = col.muted; ctx.font = F(500, 14, body);
+  ctx.fillText(dayName(d.date) + ' \u00b7 ' + shortDate(d.date) + '  \u00b7  ' + c.area + ', ' + c.region, P, y + 14 * S);
+  y += 28 * S;
 
-  // verdict band
-  const bandH = 82 * S, bc = { go:col.go, hold:col.hold, stop:col.stop }[d.level];
-  const on = { go:col.ongo, hold:col.onhold, stop:col.onstop }[d.level];
-  rrect(0, ctx, P, y, W - 2 * P, bandH, 14 * S); ctx.fillStyle = bc; ctx.fill();
+  // verdict card: solid colour; Caution keeps light stripes, well behind the text
+  rrect(0, ctx, P, y, bandW, bandH, 14 * S); ctx.fillStyle = bc[d.level]; ctx.fill();
   if(d.level === 'hold'){
-    ctx.save(); rrect(0, ctx, P, y, W - 2 * P, bandH, 14 * S); ctx.clip();
-    ctx.strokeStyle = col.hold2; ctx.lineWidth = 7 * S;
-    for(let k = -bandH; k < W; k += 22 * S){ ctx.beginPath(); ctx.moveTo(P + k, y + bandH); ctx.lineTo(P + k + bandH, y); ctx.stroke(); }
+    ctx.save(); rrect(0, ctx, P, y, bandW, bandH, 14 * S); ctx.clip();
+    ctx.globalAlpha = 0.28; ctx.strokeStyle = col.hold2; ctx.lineWidth = 6 * S;
+    for(let k = -bandH; k < W; k += 24 * S){ ctx.beginPath(); ctx.moveTo(P + k, y + bandH); ctx.lineTo(P + k + bandH, y); ctx.stroke(); }
     ctx.restore();
   }
-  const mk = await svgImage('<svg viewBox="0 0 12 12">' + GLYPH[d.level] + '</svg>', on, 30 * S);
-  if(mk) ctx.drawImage(mk, P + 14 * S, y + (bandH - 30 * S) / 2);
-  ctx.fillStyle = on; ctx.font = '700 ' + (30 * S) + 'px ' + head;
-  ctx.fillText(WORD[d.level], P + 54 * S, y + 40 * S);
+  const bx = P + 16 * S, by = y + (beside ? bandH / 2 : 37 * S) - badge / 2;
+  ctx.beginPath(); ctx.arc(bx + badge / 2, by + badge / 2, badge / 2, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF'; ctx.fill();
+  const mk = await svgImage('<svg viewBox="0 0 12 12">' + GLYPH[d.level] + '</svg>', '#0E1D18', 20 * S);
+  if(mk) ctx.drawImage(mk, bx + (badge - 20 * S) / 2, by + (badge - 20 * S) / 2);
+  const wy = beside ? y + bandH / 2 + 4 * S : y + 44 * S;
+  ctx.fillStyle = on[d.level]; ctx.font = F(700, 30, head); ctx.fillText(WORD[d.level], P + wordX, wy);
   if(d.n){
-    ctx.font = '600 ' + (12 * S) + 'px ' + body;
-    ctx.fillText(d.agree + '/' + d.n + (d.agree === d.n ? ' agree' : ' split'), P + 54 * S, y + 60 * S);
+    ctx.font = F(600, 12, body);
+    ctx.fillText(d.agree + '/' + d.n + (d.agree === d.n ? ' agree' : ' split'), P + wordX, wy + 18 * S);
   }
-  ctx.font = '600 ' + (14 * S) + 'px ' + body;
-  const ry = y + bandH / 2 - (reasonLines.length - 1) * 9 * S + 5 * S;
-  reasonLines.forEach(function(l, k){ ctx.fillText(l, P + 150 * S, ry + k * 18 * S); });
-  y += bandH + 10 * S;
+  ctx.font = F(600, 14, body);
+  if(beside){
+    const top = y + bandH / 2 - (rLines.length * 19 * S) / 2 + 14 * S;
+    rLines.forEach(function(l, k){ ctx.fillText(l, P + sideX, top + k * 19 * S); });
+  } else {
+    rLines.forEach(function(l, k){ ctx.fillText(l, P + wordX, y + 88 * S + k * 19 * S); });
+  }
+  y += bandH + 12 * S;
 
   // heatstroke warning
   if(heatH){
-    rrect(0, ctx, P, y, W - 2 * P, heatH, 10 * S); ctx.strokeStyle = col.stop; ctx.lineWidth = 1.5 * S; ctx.stroke();
-    ctx.fillStyle = col.ink; ctx.font = '700 ' + (13 * S) + 'px ' + body;
-    ctx.fillText((hot >= RULES.feelsExtreme ? 'Heatstroke: extreme danger' : 'Heatstroke risk') + ', feels up to ' + hot + '\u00b0', P + 12 * S, y + 18 * S);
-    ctx.fillStyle = col.muted; ctx.font = '500 ' + (12 * S) + 'px ' + body;
-    ctx.fillText('Drink water, rest in shade, stop if dizzy.', P + 12 * S, y + 35 * S);
-    y += heatH + 10 * S;
+    rrect(0, ctx, P, y, bandW, heatH, 10 * S); ctx.strokeStyle = col.stop; ctx.lineWidth = 2 * S; ctx.stroke();
+    ctx.fillStyle = col.ink; ctx.font = F(700, 13, body);
+    ctx.fillText((hot >= RULES.feelsExtreme ? 'Heatstroke: extreme danger' : 'Heatstroke risk') + ', feels up to ' + hot + '\u00b0', P + 12 * S, y + 19 * S);
+    ctx.fillStyle = col.muted; ctx.font = F(500, 12, body);
+    ctx.fillText('Drink water, rest in shade, stop if dizzy.', P + 12 * S, y + 36 * S);
+    y += heatH + 12 * S;
   }
-  y += 4 * S;
 
-  // hourly grid for the round
-  const gx = P, gw = W - 2 * P, labW = 52 * S, cw = (gw - labW) / Math.max(hrs.length, 1);
-  rrect(0, ctx, gx, y, gw, gridH, 12 * S); ctx.fillStyle = col.card; ctx.fill();
+  // hourly table for the round (units live in the labels, so numbers stay short)
+  const labW = (hrs.length > 6 ? 56 : 62) * S, cw = (bandW - labW - 8 * S) / Math.max(hrs.length, 1);
+  const tight = cw < 44 * S;
+  rrect(0, ctx, P, y, bandW, gridH, 12 * S); ctx.fillStyle = col.card; ctx.fill();
   ctx.strokeStyle = col.line; ctx.lineWidth = 1 * S; ctx.stroke();
-  const labels = ['HOUR', 'SKY', 'TEMP', 'WIND', 'RAIN', 'PLAY'];
-  let ry2 = y + 8 * S;
-  const rowTop = [];
-  rowH.forEach(function(h, k){ rowTop.push(ry2); ry2 += h * S; });
-  ctx.font = '700 ' + (11 * S) + 'px ' + cond; ctx.fillStyle = col.muted; ctx.textAlign = 'right';
-  labels.forEach(function(l, k){ ctx.fillText(l, gx + labW - 8 * S, rowTop[k] + rowH[k] * S / 2 + 4 * S); });
+  let ry = y + 9 * S; const mid = [];
+  rows.forEach(function(r){ mid.push(ry + r[1] * S / 2); ry += r[1] * S; });
+  ctx.textAlign = 'right';
+  rows.forEach(function(r, k){
+    ctx.fillStyle = col.muted; ctx.font = F(700, 11.5, cond);
+    ctx.fillText(r[0], P + labW - 8 * S, mid[k] + (r[2] ? 0 : 4 * S));
+    if(r[2]){ ctx.font = F(500, 9.5, cond); ctx.fillText(r[2], P + labW - 8 * S, mid[k] + 10 * S); }
+  });
   ctx.textAlign = 'center';
   for(let i = 0; i < hrs.length; i++){
-    const r = hrs[i], cx = gx + labW + cw * i + cw / 2;
-    const mid = function(k){ return rowTop[k] + rowH[k] * S / 2; };
-    ctx.fillStyle = col.muted; ctx.font = '600 ' + (13 * S) + 'px ' + cond;
-    ctx.fillText(clock(r.hour).replace(':00', '').replace(' ', '').toLowerCase(), cx, mid(0) + 4 * S);
-    const ic = await svgImage(icon(r.code).svg, col.ink, 20 * S);
-    if(ic) ctx.drawImage(ic, cx - 10 * S, mid(1) - 10 * S);
-    ctx.fillStyle = col.ink; ctx.font = '700 ' + (16 * S) + 'px ' + cond;
-    ctx.fillText(r.temp + '\u00b0', cx, mid(2) + 6 * S);
-    ctx.font = '600 ' + (13 * S) + 'px ' + cond; ctx.fillStyle = col.muted;
-    ctx.fillText(r.wind == null ? '\u2013' : r.wind + ' km/h', cx, mid(3) + 4 * S);
-    ctx.fillText(r.mm >= 0.1 ? r.mm.toFixed(1) + ' mm' : '0', cx, mid(4) + 4 * S);
-    const pc = { go:col.go, hold:col.hold, stop:col.stop }[r.level], pt = { go:col.ongo, hold:col.onhold, stop:col.onstop }[r.level];
-    rrect(0, ctx, cx - cw / 2 + 4 * S, mid(5) - 10 * S, cw - 8 * S, 20 * S, 6 * S); ctx.fillStyle = pc; ctx.fill();
-    ctx.fillStyle = pt; ctx.font = '700 ' + (12 * S) + 'px ' + cond;
-    ctx.fillText(WORD[r.level], cx, mid(5) + 4.5 * S);
+    const r = hrs[i], cx = P + labW + cw * i + cw / 2;
+    ctx.fillStyle = col.muted; ctx.font = F(600, 13, cond);
+    ctx.fillText(clock(r.hour).replace(':00', '').replace(' ', '').toLowerCase(), cx, mid[0] + 4.5 * S);
+    const ic = await svgImage(icon(r.code).svg, col.ink, 22 * S);
+    if(ic) ctx.drawImage(ic, cx - 11 * S, mid[1] - 11 * S);
+    ctx.fillStyle = col.ink; ctx.font = F(700, 17, cond); ctx.fillText(r.temp + '\u00b0', cx, mid[2] + 6 * S);
+    ctx.fillStyle = col.muted; ctx.font = F(600, 14, cond); ctx.fillText(r.wind == null ? '\u2013' : String(r.wind), cx, mid[3] + 5 * S);
+    const gc = { firm:col.firm, soft:col.soft, sodden:col.sodden }[r.g] || col.firm;
+    rrect(0, ctx, cx - 17 * S, mid[4] - 9 * S, 34 * S, 18 * S, 9 * S); ctx.fillStyle = gc; ctx.fill();
+    ctx.fillStyle = r.g === 'sodden' ? '#FFFFFF' : '#2B1F0C'; ctx.font = F(r.mm >= RULES.mmAmber ? 800 : 600, 12, body);
+    ctx.fillText(r.mm >= 0.1 ? r.mm.toFixed(1) : '0', cx, mid[4] + 4.5 * S);
+    const pw = Math.min(cw - (tight ? 3 : 6) * S, 52 * S);
+    rrect(0, ctx, cx - pw / 2, mid[5] - 11 * S, pw, 22 * S, 7 * S); ctx.fillStyle = bc[r.level]; ctx.fill();
+    ctx.fillStyle = on[r.level]; ctx.font = F(700, tight ? 11 : 12.5, cond); ctx.fillText(WORD[r.level], cx, mid[5] + 4.5 * S);
   }
   ctx.textAlign = 'left';
   y += gridH + 14 * S;
 
-  ctx.fillStyle = col.muted; ctx.font = '500 ' + (11.5 * S) + 'px ' + body;
-  ctx.fillText((teeVal != null ? 'Round from ' + halfClock(teeVal) : 'Morning ' + clock(RULES.window[0]) + '\u2013' + clock(RULES.window[1])) +
-               '  \u00b7  jaunquist.github.io/teeforecast', P, y + 12 * S);
+  ctx.fillStyle = col.muted; ctx.font = F(500, 12, body);
+  const when = set ? 'Round ' + halfClock(teeVal) + '\u2013' + halfClock(teeVal + RULES.roundHours * 2)
+                   : 'Morning ' + clock(RULES.window[0]) + '\u2013' + clock(RULES.window[1] + 1);
+  ctx.fillText(when + (d.sunrise ? '  \u00b7  Sunrise ' + fmtTime(d.sunrise) : ''), P, y + 12 * S);
+  ctx.font = F(500, 11, body); ctx.fillText('jaunquist.github.io/teeforecast', P, y + 28 * S);
 
   return new Promise(function(ok, fail){ cv.toBlob(function(b){ b ? ok(b) : fail(new Error('blob')); }, 'image/png'); });
 }
@@ -2480,20 +2504,20 @@ function renderCourse(){
   // Highlight the round window; repaint in place so dragging stays smooth.
   function paintWindow(){
     const set   = teeVal != null;
-    const start = set ? Math.floor(teeVal / 2) : null;
+    const start = set ? teeVal / 2 : null;             // e.g. 6.5 for a 6:30 tee
     teeLabel.textContent = set ? halfClock(teeVal) : 'Tee time';
     teeLabel.className = set ? '' : 'unset';
 
     cells.forEach(function(c){
       c.el.classList.remove('inplay', 'out', 'now');
       if(set){
-        if(c.hour >= start && c.hour < start + RULES.roundHours) c.el.classList.add('inplay');
+        if(c.hour + 1 > start && c.hour < start + RULES.roundHours) c.el.classList.add('inplay');
         else c.el.classList.add('out');
       } else if(dayIdx === 0 && c.hour === nowH){
         c.el.classList.add('now');
       }
     });
-    paintHeat(set ? start : RULES.window[0], set ? start + RULES.roundHours - 1 : RULES.window[1]);
+    paintHeat(set ? Math.floor(start) : RULES.window[0], set ? Math.ceil(start + RULES.roundHours) - 1 : RULES.window[1]);
   }
 
   function paintHeat(from, to){
